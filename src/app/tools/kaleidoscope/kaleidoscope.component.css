@@ -1,0 +1,283 @@
+/* ========================================
+   Kaleidoscope Painter — Dark Glassmorphism
+   ======================================== */
+
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+  margin-top: 0;
+  background: #0c0c14;
+  color: #e4e4ed;
+  font-family: "Nunito Sans", sans-serif;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+.back-btn {
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.55);
+  flex-shrink: 0;
+}
+
+.kaleidoscope-app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ===== Toolbar ===== */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: rgba(18, 18, 32, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.tool-group.sliders {
+  gap: 12px;
+}
+
+.tool-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 0 6px;
+  flex-shrink: 0;
+}
+
+.tool-btn {
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: inherit;
+  letter-spacing: 0.2px;
+  transition: all 0.15s ease;
+}
+.tool-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.tool-btn.active {
+  background: #fff;
+  color: #0c0c14;
+  border-color: #fff;
+  font-weight: 600;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.15);
+}
+.tool-btn.action {
+  color: rgba(255, 255, 255, 0.4);
+}
+.tool-btn.action:hover {
+  color: #fff;
+}
+.tool-btn.accent {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+.tool-btn.accent:hover {
+  background: #fff;
+  color: #0c0c14;
+}
+
+/* ===== Sliders ===== */
+.slider-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.slider-name {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.3);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  min-width: 42px;
+}
+
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 80px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  outline: none;
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  transition: transform 0.15s;
+}
+.slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+.slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.slider-val {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  min-width: 32px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== Color Picker ===== */
+.color-swatch {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.color-swatch:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+}
+
+.hidden-picker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* ===== Canvas Area ===== */
+.canvas-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #0a0a12;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.02) 0%, transparent 70%);
+  padding: 24px;
+  min-width: 0;
+}
+
+canvas {
+  background: #111119;
+  cursor: none;
+  border-radius: 4px;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    0 12px 40px rgba(0, 0, 0, 0.4);
+  touch-action: none;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* ===== Responsive ===== */
+
+@media (max-width: 700px) {
+  .toolbar {
+    padding: 6px 10px;
+    gap: 4px;
+  }
+
+  .tool-divider {
+    display: none;
+  }
+
+  .tool-btn {
+    padding: 8px 10px;
+    font-size: 11px;
+    min-height: 40px;
+  }
+
+  .tool-group.sliders {
+    gap: 8px;
+    width: 100%;
+  }
+
+  .slider {
+    width: 60px;
+  }
+
+  .slider::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+  }
+  .slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+  }
+
+  .canvas-area {
+    padding: 6px;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  canvas {
+    width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .tool-btn {
+    padding: 6px 7px;
+    font-size: 10px;
+    border-radius: 6px;
+  }
+
+  .slider {
+    width: 48px;
+  }
+
+  .slider-name {
+    display: none;
+  }
+
+  .canvas-area {
+    padding: 4px;
+  }
+}

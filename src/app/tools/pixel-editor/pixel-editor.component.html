@@ -1,0 +1,134 @@
+<app-tool-hints
+  toolName="pixel-editor"
+  [hints]="[
+    { text: 'Select a drawing tool', target: '.toolbar .tool-group:first-child', position: 'bottom' },
+    { text: 'Pick colors from the palette', target: '.sidebar', position: 'right' },
+    { text: 'Click cells to draw pixel art', target: '.canvas-area', position: 'top' },
+    { text: 'Manage animation frames', target: '.bottom-bar', position: 'top' }
+  ]">
+</app-tool-hints>
+<div class="pixel-app">
+  <!-- Top toolbar -->
+  <div class="toolbar">
+    <a class="tool-btn back-btn" routerLink="/" title="Back to Tools">← Back</a>
+    <div class="tool-divider"></div>
+    <div class="tool-group">
+      <button class="tool-btn" [class.active]="activeTool === 'pencil'" (click)="setTool('pencil')">Pencil</button>
+      <button class="tool-btn" [class.active]="activeTool === 'eraser'" (click)="setTool('eraser')">Eraser</button>
+      <button class="tool-btn" [class.active]="activeTool === 'fill'" (click)="setTool('fill')">Fill</button>
+      <button class="tool-btn" [class.active]="activeTool === 'line'" (click)="setTool('line')">Line</button>
+      <button class="tool-btn" [class.active]="activeTool === 'rect'" (click)="setTool('rect')">Rect</button>
+    </div>
+
+    <div class="tool-divider"></div>
+
+    <div class="tool-group">
+      <select class="grid-select" [ngModel]="gridSize" (ngModelChange)="changeGridSize($event)">
+        <option [ngValue]="8">8 x 8</option>
+        <option [ngValue]="16">16 x 16</option>
+        <option [ngValue]="32">32 x 32</option>
+        <option [ngValue]="64">64 x 64</option>
+      </select>
+    </div>
+
+    <div class="tool-divider"></div>
+
+    <div class="tool-group">
+      <button class="tool-btn" [class.active]="showGrid" (click)="showGrid = !showGrid; renderCanvas()">Grid</button>
+      <button class="tool-btn action" (click)="undo()">Undo</button>
+    </div>
+
+    <div class="tool-divider"></div>
+
+    <div class="tool-group">
+      <button class="tool-btn accent" (click)="exportPng()">PNG</button>
+      <button class="tool-btn accent" (click)="exportSpriteSheet()">Sheet</button>
+    </div>
+
+    <!-- Mobile palette toggle -->
+    <button class="tool-btn mobile-panel-toggle" (click)="mobileColorOpen = !mobileColorOpen">
+      Colors
+    </button>
+  </div>
+
+  <!-- Mobile collapsible color palette -->
+  <div class="mobile-palette" *ngIf="mobileColorOpen">
+    <div *ngFor="let c of palette" class="color-swatch"
+         [class.selected]="fgColor === c"
+         [style.background]="c"
+         (click)="fgColor = c">
+    </div>
+    <input
+      type="color"
+      class="color-swatch"
+      [style.background]="fgColor"
+      [ngModel]="fgColor"
+      (ngModelChange)="fgColor = $event"
+      title="Custom color">
+  </div>
+
+  <!-- Main content -->
+  <div class="main-content">
+    <!-- Left sidebar: color palette -->
+    <div class="sidebar">
+      <span class="sidebar-label">Color</span>
+      <div *ngFor="let c of palette" class="color-swatch"
+           [class.selected]="fgColor === c"
+           [style.background]="c"
+           (click)="fgColor = c">
+      </div>
+      <div style="position: relative;">
+        <div
+          class="fg-color-picker"
+          [style.background]="fgColor"
+          (click)="colorPickerInput.click()">
+        </div>
+        <input
+          #colorPickerInput
+          type="color"
+          class="hidden-picker"
+          [ngModel]="fgColor"
+          (ngModelChange)="fgColor = $event">
+      </div>
+    </div>
+
+    <!-- Center: canvas + frame thumbnails -->
+    <div class="canvas-area">
+      <div class="canvas-wrapper">
+        <canvas
+          #pixelCanvas
+          (mousedown)="onPointerDown($event)"
+          (mousemove)="onPointerMove($event)"
+          (mouseup)="onPointerUp($event)"
+          (mouseleave)="onPointerUp($event)"
+          (touchstart)="onTouchStart($event)"
+          (touchmove)="onTouchMove($event)"
+          (touchend)="onPointerUp($event)"
+          (touchcancel)="onPointerUp($event)">
+        </canvas>
+      </div>
+
+      <!-- Frame thumbnails -->
+      <div class="frame-thumbnails">
+        <canvas *ngFor="let frame of frames; let i = index"
+                class="frame-thumb"
+                [class.active]="currentFrameIndex === i"
+                [width]="gridSize"
+                [height]="gridSize"
+                (click)="selectFrame(i)"
+                #thumbCanvas>
+        </canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom bar: frame controls -->
+  <div class="bottom-bar">
+    <button class="tool-btn action" (click)="prevFrame()" [disabled]="currentFrameIndex === 0">Prev</button>
+    <span class="frame-counter">{{ currentFrameIndex + 1 }} / {{ frames.length }}</span>
+    <button class="tool-btn action" (click)="nextFrame()" [disabled]="currentFrameIndex === frames.length - 1">Next</button>
+    <div class="tool-divider"></div>
+    <button class="tool-btn accent" (click)="addFrame()">+ Frame</button>
+    <button class="tool-btn action" (click)="deleteFrame()" [disabled]="frames.length <= 1">Delete</button>
+  </div>
+</div>

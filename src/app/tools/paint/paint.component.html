@@ -1,0 +1,179 @@
+<app-tool-hints
+  toolName="paint"
+  [hints]="[
+    { text: 'Pick a drawing tool', target: '.tool-group:first-child', position: 'bottom' },
+    { text: 'Adjust brush size & opacity', target: '.tool-group.sliders', position: 'bottom' },
+    { text: 'Choose a brush style', target: '.sidebar.left', position: 'right' },
+    { text: 'Draw on the canvas', target: '.canvas-area', position: 'top' }
+  ]">
+</app-tool-hints>
+<div class="paint-app">
+  <!-- Top Toolbar -->
+  <div class="toolbar">
+    <a class="tool-btn back-btn" routerLink="/" title="Back to Tools">← Back</a>
+    <div class="tool-divider"></div>
+    <div class="tool-group">
+      @for (t of tools; track t.id) {
+        <button
+          class="tool-btn"
+          [class.active]="activeTool === t.id"
+          (click)="setTool(t.id)"
+          [title]="t.label">
+          {{ t.label }}
+        </button>
+      }
+    </div>
+    <div class="tool-divider"></div>
+    <div class="tool-group">
+      <button class="tool-btn action" (click)="undo()" title="Undo">Undo</button>
+      <button class="tool-btn action" (click)="clearAndSave()" title="Clear">Clear</button>
+      <button class="tool-btn action accent" (click)="saveImage()" title="Save PNG">Save</button>
+    </div>
+    <div class="tool-divider"></div>
+    <div class="tool-group sliders">
+      <label class="slider-label">
+        <span class="slider-name">Size</span>
+        <input type="range" min="1" max="60" [(ngModel)]="brushSize" class="slider">
+        <span class="slider-val">{{ brushSize }}</span>
+      </label>
+      <label class="slider-label">
+        <span class="slider-name">Opacity</span>
+        <input type="range" min="10" max="100" [(ngModel)]="opacity" class="slider">
+        <span class="slider-val">{{ opacity }}%</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Mobile Controls -->
+  <div class="mobile-controls">
+    <div class="mobile-panel">
+      <button class="mobile-toggle" (click)="mobileBrushesOpen = !mobileBrushesOpen">
+        Brushes <span class="chevron" [class.open]="mobileBrushesOpen">&#9662;</span>
+      </button>
+      @if (mobileBrushesOpen) {
+        <div class="mobile-body">
+          @for (b of brushTypes; track b.id) {
+            <button
+              class="brush-btn"
+              [class.active]="brushType === b.id"
+              (click)="setBrushType(b.id)">
+              {{ b.label }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+    <div class="mobile-panel">
+      <button class="mobile-toggle" (click)="mobileColorsOpen = !mobileColorsOpen">
+        Colors <span class="chevron" [class.open]="mobileColorsOpen">&#9662;</span>
+      </button>
+      @if (mobileColorsOpen) {
+        <div class="mobile-body colors">
+          <div class="color-preview-row">
+            <div class="color-box fg" [style.background]="fgColor" (click)="openColorPicker()">
+              <span class="color-label">FG</span>
+            </div>
+            <div class="color-box bg" [style.background]="bgColor">
+              <span class="color-label">BG</span>
+            </div>
+          </div>
+          <div class="palette mobile-palette">
+            @for (c of paletteColors; track c) {
+              <div
+                class="swatch"
+                [style.background]="c"
+                [class.active]="fgColor === c"
+                (click)="selectPaletteColor(c)">
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Main Area -->
+  <div class="main-area">
+    <!-- Left Sidebar — Brush Types -->
+    <div class="sidebar left">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Brushes</div>
+        <div class="brush-grid">
+          @for (b of brushTypes; track b.id) {
+            <button
+              class="brush-btn"
+              [class.active]="brushType === b.id"
+              (click)="setBrushType(b.id)">
+              {{ b.label }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas -->
+    <div class="canvas-area">
+      <canvas
+        #canvas
+        [width]="canvasWidth"
+        [height]="canvasHeight"
+        (mousedown)="onMouseDown($event)"
+        (touchstart)="onTouchStart($event)"
+        (touchmove)="onTouchMove($event)"
+        (touchend)="onTouchEnd()">
+      </canvas>
+    </div>
+
+    <!-- Right Sidebar — Colors & Settings -->
+    <div class="sidebar right">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Color</div>
+        <div class="color-preview-row">
+          <div class="color-box fg" [style.background]="fgColor" (click)="openColorPicker()">
+            <span class="color-label">FG</span>
+          </div>
+          <div class="color-box bg" [style.background]="bgColor">
+            <span class="color-label">BG</span>
+          </div>
+          <input type="color" #colorPicker [value]="fgColor" (input)="onColorPicked($event)" class="hidden-picker">
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Palette</div>
+        <div class="palette">
+          @for (c of paletteColors; track c) {
+            <div
+              class="swatch"
+              [style.background]="c"
+              [class.active]="fgColor === c"
+              (click)="selectPaletteColor(c)">
+            </div>
+          }
+        </div>
+        @if (customColors.length > 0) {
+          <div class="palette custom-palette">
+            @for (c of customColors; track c) {
+              <div
+                class="swatch"
+                [style.background]="c"
+                [class.active]="fgColor === c"
+                (click)="selectPaletteColor(c)">
+              </div>
+            }
+          </div>
+        }
+        <button class="add-color-btn" (click)="addCustomColor()">+ Add Color</button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Canvas</div>
+        <select class="size-select" (change)="onCanvasSizeChange($event)">
+          @for (s of canvasSizes; track s.label) {
+            <option [value]="s.label" [selected]="canvasWidth === s.w && canvasHeight === s.h">{{ s.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </div>
+</div>

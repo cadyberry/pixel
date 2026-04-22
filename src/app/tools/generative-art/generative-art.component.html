@@ -1,0 +1,309 @@
+<app-tool-hints
+  toolName="generative-art"
+  [hints]="[
+    { text: 'Switch between art modes', target: '.tab-group', position: 'bottom' },
+    { text: 'Tweak parameters in the sidebar', target: '.sidebar', position: 'right' },
+    { text: 'Export your creation', target: '.action-group', position: 'bottom' }
+  ]">
+</app-tool-hints>
+<div class="gen-app">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <a class="back-btn" routerLink="/" title="Back to Tools">← Back</a>
+    <div class="tab-group">
+      <button class="tab-btn"
+        *ngFor="let m of modes"
+        [class.active]="mode === m.id"
+        (click)="setMode(m.id)">{{ m.label }}</button>
+    </div>
+
+    <div class="action-group">
+      <button class="action-btn" (click)="randomize()">Randomize</button>
+      <button class="action-btn" (click)="exportPNG()">Export PNG</button>
+      <button class="action-btn" [disabled]="!canExportSVG" (click)="exportSVG()">Export SVG</button>
+    </div>
+  </div>
+
+  <!-- Mobile sidebar toggle -->
+  <button class="mobile-sidebar-toggle" (click)="sidebarOpen = !sidebarOpen">
+    <span>Parameters</span>
+    <span class="chevron" [class.open]="sidebarOpen">&#9660;</span>
+  </button>
+
+  <!-- Mobile collapsible panel -->
+  <div class="mobile-panel" *ngIf="sidebarOpen">
+    <ng-container *ngTemplateOutlet="sidebarContent"></ng-container>
+  </div>
+
+  <div class="main-area">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <ng-container *ngTemplateOutlet="sidebarContent"></ng-container>
+    </aside>
+
+    <!-- Canvas -->
+    <div class="canvas-area">
+      <canvas
+        #canvas
+        [width]="canvasWidth"
+        [height]="canvasHeight">
+      </canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Shared sidebar content template -->
+<ng-template #sidebarContent>
+  <!-- Colors -->
+  <div class="param-section">
+    <div class="param-title">Colors</div>
+    <label class="color-row">
+      <span class="param-label">Line</span>
+      <input type="color" [(ngModel)]="lineColor" (ngModelChange)="onParamChange()">
+    </label>
+    <label class="color-row">
+      <span class="param-label">Background</span>
+      <input type="color" [(ngModel)]="bgColor" (ngModelChange)="onParamChange()">
+    </label>
+  </div>
+
+  <!-- Fractal Params -->
+  <div class="param-section" *ngIf="mode === 'fractal'">
+    <div class="param-title">Fractal Tree</div>
+
+    <div class="slider-row">
+      <span class="param-label">Angle</span>
+      <input type="range" class="slider" min="5" max="80" step="1"
+             [(ngModel)]="fractalAngle" (ngModelChange)="onParamChange()">
+      <span class="param-value">{{ fractalAngle }}&deg;</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">Depth</span>
+      <input type="range" class="slider" min="1" max="13" step="1"
+             [(ngModel)]="fractalDepth" (ngModelChange)="onParamChange()">
+      <span class="param-value">{{ fractalDepth }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">Length</span>
+      <input type="range" class="slider" min="20" max="250" step="1"
+             [(ngModel)]="fractalLength" (ngModelChange)="onParamChange()">
+      <span class="param-value">{{ fractalLength | number:'1.0-0' }}px</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">Ratio</span>
+      <input type="range" class="slider" min="0.4" max="0.85" step="0.01"
+             [(ngModel)]="fractalLengthRatio" (ngModelChange)="onParamChange()">
+      <span class="param-value">{{ fractalLengthRatio | number:'1.2-2' }}</span>
+    </div>
+  </div>
+
+  <!-- Lissajous Params -->
+  <div class="param-section" *ngIf="mode === 'lissajous'">
+    <div class="param-title">Lissajous Curve</div>
+
+    <div class="slider-row">
+      <span class="param-label">a</span>
+      <input type="range" class="slider" min="1" max="10" step="1"
+             [(ngModel)]="lissA" (ngModelChange)="onParamChange()">
+      <span class="param-value">{{ lissA }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">b</span>
+      <input type="range" class="slider" min="1" max="10" step="1"
+             [(ngModel)]="lissB" (ngModelChange)="onParamChange()">
+      <span class="param-value">{{ lissB }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">Phase</span>
+      <input type="range" class="slider" min="0" [max]="6.2832" step="0.01"
+             [(ngModel)]="lissDelta" (ngModelChange)="onParamChange()">
+      <span class="param-value">{{ deltaDisplay }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">Points</span>
+      <input type="range" class="slider" min="100" max="5000" step="50"
+             [(ngModel)]="lissPoints" (ngModelChange)="onParamChange()">
+      <span class="param-value">{{ lissPoints }}</span>
+    </div>
+  </div>
+
+  <!-- Particle Params -->
+  <div class="param-section" *ngIf="mode === 'particles'">
+    <div class="param-title">Particle System</div>
+
+    <button class="start-stop-btn" (click)="toggleParticles()">
+      {{ particlesRunning ? 'Stop' : 'Start' }}
+    </button>
+
+    <div class="slider-row">
+      <span class="param-label">Count</span>
+      <input type="range" class="slider" min="50" max="500" step="10"
+             [(ngModel)]="particleCount" (ngModelChange)="onParticleCountChange()">
+      <span class="param-value">{{ particleCount }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">Speed</span>
+      <input type="range" class="slider" min="0.2" max="6" step="0.1"
+             [(ngModel)]="particleSpeed">
+      <span class="param-value">{{ particleSpeed | number:'1.1-1' }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">Link Dist</span>
+      <input type="range" class="slider" min="20" max="200" step="5"
+             [(ngModel)]="particleLineDistance">
+      <span class="param-value">{{ particleLineDistance }}px</span>
+    </div>
+  </div>
+
+  <!-- Flow Field Params -->
+  <div class="param-section" *ngIf="mode === 'flowfield'">
+    <div class="param-title">Flow Field</div>
+
+    <button class="start-stop-btn" (click)="toggleFlow()">
+      {{ flowRunning ? 'Stop' : 'Start' }}
+    </button>
+
+    <div class="slider-row">
+      <span class="param-label">Scale</span>
+      <input type="range" class="slider" min="0.001" max="0.02" step="0.001"
+             [(ngModel)]="flowScale">
+      <span class="param-value">{{ flowScale | number:'1.3-3' }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">Particles</span>
+      <input type="range" class="slider" min="200" max="5000" step="100"
+             [(ngModel)]="flowParticleCount">
+      <span class="param-value">{{ flowParticleCount }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">Speed</span>
+      <input type="range" class="slider" min="0.5" max="5" step="0.1"
+             [(ngModel)]="flowSpeed">
+      <span class="param-value">{{ flowSpeed | number:'1.1-1' }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">Trail</span>
+      <input type="range" class="slider" min="0.01" max="0.1" step="0.005"
+             [(ngModel)]="flowTrailAlpha">
+      <span class="param-value">{{ flowTrailAlpha | number:'1.2-2' }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">Hue Range</span>
+      <input type="range" class="slider" min="0" max="360" step="5"
+             [(ngModel)]="flowHueShift">
+      <span class="param-value">{{ flowHueShift }}&deg;</span>
+    </div>
+  </div>
+
+  <!-- Attractor Params -->
+  <div class="param-section" *ngIf="mode === 'attractor'">
+    <div class="param-title">Strange Attractor</div>
+
+    <div class="slider-row">
+      <span class="param-label">a</span>
+      <input type="range" class="slider" min="-3" max="3" step="0.1"
+             [(ngModel)]="attractorA" (ngModelChange)="onParamChange()">
+      <span class="param-value">{{ attractorA | number:'1.1-1' }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">b</span>
+      <input type="range" class="slider" min="-3" max="3" step="0.1"
+             [(ngModel)]="attractorB" (ngModelChange)="onParamChange()">
+      <span class="param-value">{{ attractorB | number:'1.1-1' }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">c</span>
+      <input type="range" class="slider" min="-3" max="3" step="0.1"
+             [(ngModel)]="attractorC" (ngModelChange)="onParamChange()">
+      <span class="param-value">{{ attractorC | number:'1.1-1' }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">d</span>
+      <input type="range" class="slider" min="-3" max="3" step="0.1"
+             [(ngModel)]="attractorD" (ngModelChange)="onParamChange()">
+      <span class="param-value">{{ attractorD | number:'1.1-1' }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">Hue</span>
+      <input type="range" class="slider" min="0" max="360" step="5"
+             [(ngModel)]="attractorHueBase" (ngModelChange)="onParamChange()">
+      <span class="param-value">{{ attractorHueBase }}&deg;</span>
+    </div>
+  </div>
+
+  <!-- Reaction-Diffusion Params -->
+  <div class="param-section" *ngIf="mode === 'reaction'">
+    <div class="param-title">Reaction-Diffusion</div>
+
+    <button class="start-stop-btn" (click)="toggleRD()">
+      {{ rdRunning ? 'Stop' : 'Start' }}
+    </button>
+
+    <div class="slider-row">
+      <span class="param-label">Feed</span>
+      <input type="range" class="slider" min="0.01" max="0.08" step="0.001"
+             [(ngModel)]="rdFeedRate">
+      <span class="param-value">{{ rdFeedRate | number:'1.3-3' }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">Kill</span>
+      <input type="range" class="slider" min="0.04" max="0.07" step="0.001"
+             [(ngModel)]="rdKillRate">
+      <span class="param-value">{{ rdKillRate | number:'1.3-3' }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">Diff A</span>
+      <input type="range" class="slider" min="0.5" max="1.5" step="0.05"
+             [(ngModel)]="rdDiffA">
+      <span class="param-value">{{ rdDiffA | number:'1.2-2' }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">Diff B</span>
+      <input type="range" class="slider" min="0.2" max="0.8" step="0.05"
+             [(ngModel)]="rdDiffB">
+      <span class="param-value">{{ rdDiffB | number:'1.2-2' }}</span>
+    </div>
+  </div>
+
+  <!-- Audio Reactive Params -->
+  <div class="param-section" *ngIf="mode === 'audio'">
+    <div class="param-title">Audio Reactive</div>
+
+    <button class="start-stop-btn" (click)="toggleAudio()">
+      {{ audioRunning ? 'Stop' : 'Start' }}
+    </button>
+
+    <div class="slider-row">
+      <span class="param-label">Sensitivity</span>
+      <input type="range" class="slider" min="0.5" max="3" step="0.1"
+             [(ngModel)]="audioSensitivity">
+      <span class="param-value">{{ audioSensitivity | number:'1.1-1' }}</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="param-label">Smoothing</span>
+      <input type="range" class="slider" min="0" max="0.95" step="0.05"
+             [(ngModel)]="audioSmoothing">
+      <span class="param-value">{{ audioSmoothing | number:'1.2-2' }}</span>
+    </div>
+  </div>
+</ng-template>

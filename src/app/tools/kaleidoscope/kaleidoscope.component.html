@@ -1,0 +1,88 @@
+<app-tool-hints
+  toolName="kaleidoscope"
+  [hints]="[
+    { text: 'Set symmetry axes and toggle reflection', target: '.tool-group.sliders', position: 'bottom' },
+    { text: 'Pick a color and adjust brush', target: '.color-swatch', position: 'bottom' },
+    { text: 'Draw on the canvas to create patterns', target: '.canvas-area', position: 'top' }
+  ]">
+</app-tool-hints>
+<div class="kaleidoscope-app">
+  <!-- Top Toolbar -->
+  <div class="toolbar">
+    <a class="tool-btn back-btn" routerLink="/" title="Back to Tools">← Back</a>
+    <div class="tool-divider"></div>
+    <!-- Axes / Reflection -->
+    <div class="tool-group sliders">
+      <label class="slider-label">
+        <span class="slider-name">Axes</span>
+        <input type="range" min="2" max="16" [(ngModel)]="axes" class="slider">
+        <span class="slider-val">{{ axes }}</span>
+      </label>
+    </div>
+
+    <div class="tool-divider"></div>
+
+    <div class="tool-group">
+      <button
+        class="tool-btn"
+        [class.active]="reflection"
+        (click)="reflection = !reflection">
+        Reflect
+      </button>
+    </div>
+
+    <div class="tool-divider"></div>
+
+    <!-- Brush controls -->
+    <div class="tool-group sliders">
+      <label class="slider-label">
+        <span class="slider-name">Size</span>
+        <input type="range" min="1" max="40" [(ngModel)]="brushSize" class="slider">
+        <span class="slider-val">{{ brushSize }}</span>
+      </label>
+      <label class="slider-label">
+        <span class="slider-name">Opacity</span>
+        <input type="range" min="5" max="100" [(ngModel)]="opacity" class="slider">
+        <span class="slider-val">{{ opacity }}%</span>
+      </label>
+    </div>
+
+    <div class="tool-divider"></div>
+
+    <!-- Color -->
+    <div class="tool-group" style="position: relative;">
+      <div
+        class="color-swatch"
+        [style.background]="fgColor">
+        <input
+          type="color"
+          #colorPicker
+          [value]="fgColor"
+          (input)="onColorPicked($event)"
+          class="hidden-picker">
+      </div>
+    </div>
+
+    <div class="tool-divider"></div>
+
+    <!-- Actions -->
+    <div class="tool-group">
+      <button class="tool-btn action" (click)="undo()" title="Undo">Undo</button>
+      <button class="tool-btn action" (click)="clearCanvas()" title="Clear">Clear</button>
+      <button class="tool-btn action accent" (click)="savePng()" title="Save PNG">Save</button>
+    </div>
+  </div>
+
+  <!-- Canvas -->
+  <div class="canvas-area">
+    <canvas
+      #canvas
+      [width]="canvasSize"
+      [height]="canvasSize"
+      (mousedown)="onPointerDown($event)"
+      (touchstart)="onTouchStart($event)"
+      (touchmove)="onTouchMove($event)"
+      (touchend)="onPointerUp()">
+    </canvas>
+  </div>
+</div>

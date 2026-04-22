@@ -1,59 +1,40 @@
-# Pixel
+# pixel
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.7.
+Browser-based creative and generative art tools. No account, no backend — runs entirely in your browser.
 
-## Development server
+## Tools
 
-To start a local development server, run:
+| | Tool | Description |
+|-|------|-------------|
+| 🖌 | **Paint** | Freehand drawing with 8 brush types, shapes, fill, and full color palette |
+| ✦ | **Kaleidoscope** | Draw mirrored across 2–16 axes of symmetry simultaneously |
+| A> | **ASCII Art** | Drop in a photo and convert it to ASCII characters in real time |
+| ◎ | **Generative Art** | Recursive patterns, Lissajous curves, and particle systems you can export |
+| ▪ | **Pixel Editor** | Grid-snapped pixel art with animation frames, sprite sheets, and GIF export |
+| ▶ | **GIF Maker** | Create animated GIFs from procedural visuals — bouncing, spirals, waves, and more |
+| 雨 | **Digital Rain** | Falling Matrix-style characters with glowing trails — export as GIF or PNG |
 
-```bash
-ng serve
-```
+## Run locally
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Requires [Node.js 18+](https://nodejs.org).
 
 ```bash
-ng generate --help
+git clone https://github.com/cadyberry/pixel.git
+cd pixel
+npm install
+npm start
 ```
 
-## Building
+Open [http://localhost:4200](http://localhost:4200).
 
-To build the project run:
+## Build for production
 
 ```bash
-ng build
+npm run build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Output goes to `dist/pixel/browser/`. Deployable to any static host — Netlify, Vercel, GitHub Pages.
 
-## Running unit tests
+## Stack
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Angular 19, standalone components, canvas-based rendering throughout. No external UI libraries, no server required.

@@ -1,0 +1,19 @@
+<div class="landing">
+  <div class="header">
+    <h1>pixel</h1>
+    <p class="subtitle">Creative tools for the browser — run locally, no account needed</p>
+  </div>
+
+  <div class="grid">
+    @for (tool of tools; track tool.route) {
+      <a class="card" [routerLink]="tool.route">
+        <span class="icon">{{ tool.icon }}</span>
+        <div class="info">
+          <h2>{{ tool.name }}</h2>
+          <p>{{ tool.desc }}</p>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+    }
+  </div>
+</div>

@@ -1,0 +1,14 @@
+@if (visible) {
+  <div class="hints-overlay" [class.fading]="fading" (click)="dismiss()">
+    @for (hint of positionedHints; track hint.text) {
+      <div
+        class="hint-bubble"
+        [class]="'hint-bubble hint-' + hint.position"
+        [style.left.px]="hint.x"
+        [style.top.px]="hint.y">
+        <span class="hint-text">{{ hint.text }}</span>
+      </div>
+    }
+    <span class="tap-dismiss">tap anywhere to dismiss</span>
+  </div>
+}

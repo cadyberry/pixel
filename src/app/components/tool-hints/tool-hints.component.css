@@ -1,0 +1,166 @@
+/* Overlay */
+.hints-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+  animation: hintsIn 0.35s ease both;
+  cursor: pointer;
+}
+
+.hints-overlay.fading {
+  animation: hintsOut 0.6s ease both;
+}
+
+/* Bubble */
+.hint-bubble {
+  position: fixed;
+  transform: translate(-50%, 0);
+  max-width: 220px;
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  pointer-events: none;
+  animation: bubblePop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.hint-bubble:nth-child(2) { animation-delay: 0.08s; }
+.hint-bubble:nth-child(3) { animation-delay: 0.16s; }
+.hint-bubble:nth-child(4) { animation-delay: 0.24s; }
+.hint-bubble:nth-child(5) { animation-delay: 0.32s; }
+
+.hint-text {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+/* Arrows */
+.hint-bubble::before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transform: rotate(45deg);
+}
+
+.hint-top {
+  transform: translate(-50%, -100%);
+}
+.hint-top::before {
+  bottom: -5px;
+  left: 50%;
+  margin-left: -4px;
+  border-top: none;
+  border-left: none;
+}
+
+.hint-bottom {
+  transform: translate(-50%, 0);
+}
+.hint-bottom::before {
+  top: -5px;
+  left: 50%;
+  margin-left: -4px;
+  border-bottom: none;
+  border-right: none;
+}
+
+.hint-left {
+  transform: translate(-100%, -50%);
+}
+.hint-left::before {
+  right: -5px;
+  top: 50%;
+  margin-top: -4px;
+  border-left: none;
+  border-bottom: none;
+}
+
+.hint-right {
+  transform: translate(0, -50%);
+}
+.hint-right::before {
+  left: -5px;
+  top: 50%;
+  margin-top: -4px;
+  border-right: none;
+  border-top: none;
+}
+
+/* Dismiss label */
+.tap-dismiss {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+}
+
+/* Animations */
+@keyframes hintsIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes hintsOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes bubblePop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.hint-top { animation-name: bubblePopTop; }
+@keyframes bubblePopTop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -100%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+  }
+}
+
+.hint-left { animation-name: bubblePopLeft; }
+@keyframes bubblePopLeft {
+  from {
+    opacity: 0;
+    transform: translate(-100%, -50%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-100%, -50%) scale(1);
+  }
+}
+
+.hint-right { animation-name: bubblePopRight; }
+@keyframes bubblePopRight {
+  from {
+    opacity: 0;
+    transform: translate(0, -50%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, -50%) scale(1);
+  }
+}

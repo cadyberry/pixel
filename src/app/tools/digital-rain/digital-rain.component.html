@@ -1,0 +1,167 @@
+<app-tool-hints
+  toolName="digital-rain"
+  [hints]="[
+    { text: 'Choose a color preset', target: '.color-presets', position: 'bottom' },
+    { text: 'Adjust speed, density, and font size', target: '.sidebar', position: 'right' },
+    { text: 'Record and export your GIF', target: '.action-group', position: 'bottom' }
+  ]">
+</app-tool-hints>
+
+<div class="gen-app">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <a class="back-btn" routerLink="/" title="Back to Tools">&larr; Back</a>
+
+    <div class="color-presets">
+      <button class="preset-btn"
+        *ngFor="let p of colorPresets"
+        [class.active]="activeColor === p.value"
+        [style.--preset-color]="p.value"
+        [disabled]="gifState === 'recording' || gifState === 'encoding'"
+        (click)="setColor(p.value)"
+        [title]="p.name">
+        <span class="preset-dot" [style.background]="p.value"></span>
+      </button>
+    </div>
+
+    <div class="action-group">
+      <button class="action-btn" (click)="randomize()"
+        [disabled]="gifState === 'recording' || gifState === 'encoding'">Randomize</button>
+
+      <button class="action-btn" (click)="savePng()"
+        [disabled]="gifState === 'recording' || gifState === 'encoding'"
+        *ngIf="gifState !== 'done'">Save PNG</button>
+
+      <button class="action-btn record-btn"
+        *ngIf="gifState !== 'recording'"
+        [disabled]="gifState === 'encoding' || gifState === 'done'"
+        (click)="startRecording()">Record</button>
+      <button class="action-btn stop-btn"
+        *ngIf="gifState === 'recording'"
+        (click)="stopRecording()">Stop</button>
+
+      <button class="action-btn"
+        *ngIf="gifState === 'recording' || gifState === 'encoding'"
+        (click)="cancelRecording()">Cancel</button>
+
+      <button class="action-btn"
+        *ngIf="gifState === 'done'"
+        (click)="downloadGif()">Download</button>
+      <button class="action-btn"
+        *ngIf="gifState === 'done'"
+        (click)="backToEditor()">New</button>
+    </div>
+  </div>
+
+  <!-- Status bar for recording/encoding -->
+  <div class="status-bar" *ngIf="gifState === 'recording' || gifState === 'encoding'"
+       role="status" aria-live="polite">
+    <div class="status-inner">
+      <span class="status-dot" [class.recording]="gifState === 'recording'"></span>
+      <span class="status-text" *ngIf="gifState === 'recording'">
+        Recording: {{ recordedFrameCount }} / {{ maxFrames }} frames
+      </span>
+      <span class="status-text" *ngIf="gifState === 'encoding'">
+        Encoding: {{ encodingProgress }}%
+      </span>
+      <div class="progress-track" role="progressbar"
+        [attr.aria-valuenow]="gifState === 'recording' ? recordedFrameCount : encodingProgress"
+        [attr.aria-valuemax]="gifState === 'recording' ? maxFrames : 100">
+        <div class="progress-fill"
+          [style.width.%]="gifState === 'recording' ? (recordedFrameCount / maxFrames * 100) : encodingProgress">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile sidebar toggle -->
+  <button class="mobile-sidebar-toggle" (click)="sidebarOpen = !sidebarOpen"
+    *ngIf="gifState !== 'done'">
+    <span>Parameters</span>
+    <span class="chevron" [class.open]="sidebarOpen">&#9660;</span>
+  </button>
+
+  <!-- Mobile collapsible panel -->
+  <div class="mobile-panel" *ngIf="sidebarOpen && gifState !== 'done'">
+    <ng-container *ngTemplateOutlet="sidebarContent"></ng-container>
+  </div>
+
+  <div class="main-area">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" *ngIf="gifState !== 'done'">
+      <ng-container *ngTemplateOutlet="sidebarContent"></ng-container>
+    </aside>
+
+    <!-- Canvas area / Preview -->
+    <div class="canvas-area">
+      <!-- Live canvas -->
+      <canvas
+        #canvas
+        [width]="canvasSize"
+        [height]="canvasSize"
+        [style.display]="gifState === 'done' ? 'none' : 'block'"
+        aria-label="Digital rain animation canvas"
+        role="img">
+      </canvas>
+
+      <!-- GIF preview -->
+      <div class="gif-preview" *ngIf="gifState === 'done'">
+        <img [src]="gifBlobUrl" alt="Generated GIF preview" class="preview-img">
+        <div class="preview-meta">
+          <span>{{ fileSizeDisplay }}</span>
+          <span>{{ recordedFrameCount }} frames</span>
+          <span>{{ fps }} FPS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Shared sidebar content template -->
+<ng-template #sidebarContent>
+  <!-- GIF Settings -->
+  <div class="param-section">
+    <div class="param-title">GIF Settings</div>
+    <div class="slider-row">
+      <span class="param-label">FPS</span>
+      <input type="range" class="slider" min="5" max="30" step="1"
+             [(ngModel)]="fps" [disabled]="gifState === 'recording' || gifState === 'encoding'">
+      <span class="param-value">{{ fps }}</span>
+    </div>
+    <div class="slider-row">
+      <span class="param-label">Max Frames</span>
+      <input type="range" class="slider" min="10" max="120" step="5"
+             [(ngModel)]="maxFrames" [disabled]="gifState === 'recording' || gifState === 'encoding'">
+      <span class="param-value">{{ maxFrames }}</span>
+    </div>
+  </div>
+
+  <!-- Rain Parameters -->
+  <div class="param-section">
+    <div class="param-title">Rain</div>
+    <div class="slider-row">
+      <span class="param-label">Speed</span>
+      <input type="range" class="slider" min="0.2" max="3" step="0.1"
+             [(ngModel)]="speed" (ngModelChange)="onParamChange()">
+      <span class="param-value">{{ speed | number:'1.1-1' }}</span>
+    </div>
+    <div class="slider-row">
+      <span class="param-label">Density</span>
+      <input type="range" class="slider" min="0.1" max="1" step="0.05"
+             [(ngModel)]="density" (ngModelChange)="onDensityChange()">
+      <span class="param-value">{{ density | number:'1.2-2' }}</span>
+    </div>
+    <div class="slider-row">
+      <span class="param-label">Font Size</span>
+      <input type="range" class="slider" min="8" max="28" step="2"
+             [(ngModel)]="fontSize" (ngModelChange)="onFontSizeChange()">
+      <span class="param-value">{{ fontSize }}px</span>
+    </div>
+    <div class="slider-row">
+      <span class="param-label">Trail</span>
+      <input type="range" class="slider" min="5" max="40" step="1"
+             [(ngModel)]="trailLength" (ngModelChange)="onDensityChange()">
+      <span class="param-value">{{ trailLength }}</span>
+    </div>
+  </div>
+</ng-template>

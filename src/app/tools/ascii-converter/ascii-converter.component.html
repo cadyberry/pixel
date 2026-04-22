@@ -1,0 +1,105 @@
+<app-tool-hints
+  toolName="ascii-converter"
+  [hints]="[
+    { text: 'Drop or click to upload an image', target: '.drop-zone', position: 'bottom' },
+    { text: 'Adjust width and font size', target: '.toolbar', position: 'bottom' },
+    { text: 'ASCII output appears here', target: '.right-panel', position: 'left' }
+  ]">
+</app-tool-hints>
+<canvas #hiddenCanvas style="display:none"></canvas>
+<input
+  #fileInput
+  type="file"
+  accept="image/*"
+  style="display:none"
+  (change)="onFileSelected($event)"
+/>
+
+<div class="ascii-page">
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <a class="tool-btn back-btn" routerLink="/" title="Back to Tools">← Back</a>
+    <div class="toolbar-group">
+      <label class="toolbar-label">
+        Width
+        <input
+          type="range"
+          [min]="40"
+          [max]="200"
+          [(ngModel)]="outputWidth"
+          (input)="onSettingsChange()"
+        />
+        <span class="toolbar-value">{{ outputWidth }}</span>
+      </label>
+
+      <label class="toolbar-label">
+        Font
+        <input
+          type="range"
+          [min]="6"
+          [max]="20"
+          [(ngModel)]="fontSize"
+          (input)="onSettingsChange()"
+        />
+        <span class="toolbar-value">{{ fontSize }}px</span>
+      </label>
+
+      <label class="toolbar-label toolbar-toggle">
+        <input
+          type="checkbox"
+          [(ngModel)]="invert"
+          (change)="onSettingsChange()"
+        />
+        Invert
+      </label>
+    </div>
+
+    <div class="toolbar-actions">
+      <button class="action-btn" (click)="copyToClipboard()" [disabled]="!asciiOutput">
+        Copy
+      </button>
+      <button class="action-btn" (click)="downloadAsTxt()" [disabled]="!asciiOutput">
+        Download .txt
+      </button>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="main-area">
+    <!-- Left: drop zone / preview -->
+    <div class="left-panel">
+      <div
+        class="drop-zone"
+        [class.drag-over]="isDragOver"
+        [class.has-image]="imagePreviewUrl"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)"
+        (click)="onClickUpload()"
+      >
+        <img
+          *ngIf="imagePreviewUrl"
+          [src]="imagePreviewUrl"
+          alt="Uploaded preview"
+          class="preview-img"
+        />
+        <div class="drop-prompt" *ngIf="!imagePreviewUrl">
+          <span class="drop-icon">+</span>
+          <span>Drop image here or click to upload</span>
+        </div>
+        <div class="drop-prompt drop-prompt-overlay" *ngIf="imagePreviewUrl">
+          <span>Click or drop to replace</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: ASCII output -->
+    <div class="right-panel">
+      <pre
+        class="ascii-output"
+        [style.font-size.px]="fontSize"
+        [class.empty]="!asciiOutput"
+      >{{ asciiOutput || 'ASCII output will appear here...' }}</pre>
+    </div>
+  </div>
+</div>
